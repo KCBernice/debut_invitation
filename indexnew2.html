@@ -1,0 +1,404 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Debut Invitation</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+
+
+<section class="page">
+<img src="invitation.png" class="full-img">
+</section>
+
+
+<section class="page">
+<img src="participation.png" class="full-img">
+</section>
+
+
+
+<section class="page form-page">
+
+<h2>Guest Registration</h2>
+
+<div style="text-align:left;margin-bottom:10px;">
+<p>Enter first and last name</p>
+<p>If you have a plus one, please enter their name (Your partners name)</p>
+</div>
+
+<div style="text-align:center;margin-bottom:15px;">
+<p><b><i>Please take note that children below 18 are not allowed</i></b></p>
+</div>
+
+<input type="text" id="guestName" placeholder="Enter your full name">
+
+<input type="text" id="plusOnes" placeholder="Plus Ones (optional)">
+
+<button onclick="checkGuest()">Submit RSVP</button>
+
+<div id="message"></div>
+
+</section>
+
+</div>
+
+
+
+<script>
+
+
+const scriptURL = "PASTE_YOUR_GOOGLE_SCRIPT_WEB_APP_URL_HERE";
+
+
+
+/* ---------------- PARTICIPANT LISTS ---------------- */
+
+
+const roses = [
+
+'Cassidygene Nathaniel Castillo',
+'Arcejay B. Enano',
+'Jon Chrisvonne Teguinos',
+'Kirby Paracale',
+'Kahl Dwayne N. Madrunio',
+'Marlon Christopher Estrella',
+'Ezekiel Valenzuela',
+'Jacob Valenzuela',
+'VJ Vergel',
+'Nathaniel C. Paracale',
+'Shalom Castillo',
+'Kingrichan Castillo',
+'Cyrel Castillo',
+'Teoderico Castillo',
+'Gerry Castillo',
+'Henry Castillo',
+'Ruben Valenzuela',
+'Ivan Rupert Castillo'
+
+];
+
+
+
+const candles = [
+
+'Sydney Zelexandria N. De Vera',
+'Sophia Ann O. Dayao',
+'Jhullana Isabelle P. Enriquez',
+'Karmela Shairene Rimbon',
+'Megan Oskeola A. Bragado',
+'Keshia Marguex N. Cabusao',
+'Cazz Gabriel L. Oafallas',
+'Lindsay Janniah Hernandez Lozada',
+'Sally T. Al Refai',
+'Clariza Valenzuela',
+'Rizsel Cristel Valenzuela',
+'Margarette V. Ison',
+'Mitzi Ella Lerpido',
+'Noraine C. Paracale',
+'Honie Castillo',
+'Princess Charnie Ison-Vergel',
+'Pauline Joyce Valenzuela',
+'Hannah Xaverie V. Castillo'
+
+];
+
+
+
+const bluebills = [
+
+'Eveline Lerpido',
+'Carmela Castillo',
+'Cleotide Hopolito',
+'Analyn Castillo',
+'Juvy Castillo',
+'Gigi Salonga',
+'Shelo Detera Castillo',
+'Sunshine Paracale',
+'Maejoy detera Castillo',
+'Roselyn Valenzuela',
+'Teresita Valenzuela',
+'Rachel Charito Ison',
+'Lauro lerpido',
+'Ernesto Ison',
+'Rigor Castillo',
+'Olayson Paracale',
+'Cyrel Castillo',
+'Zyreil Joyce Garcia',
+'Carl simondo', 
+'Jessie Castillo',
+'Ronnie Castillo'
+
+];
+
+
+
+/* ---------------- NAME NORMALIZATION ---------------- */
+
+
+function normalize(name){
+
+return name
+.toLowerCase()
+.replace(/[^\w\s]/g,"")
+.replace(/\s+/g," ")
+.trim();
+
+}
+
+
+
+function getFirstLast(name){
+
+let parts = normalize(name).split(" ");
+
+if(parts.length === 1) return parts[0];
+
+return parts[0] + " " + parts[parts.length-1];
+
+}
+
+
+
+/* ---------------- NORMALIZED LISTS ---------------- */
+
+
+const normalizedRoses = roses.map(n => getFirstLast(n));
+const normalizedCandles = candles.map(n => getFirstLast(n));
+
+const normalizedBluebills =
+bluebills.flatMap(pair =>
+pair.split("&").map(n => getFirstLast(n))
+);
+
+
+
+/* ---------------- CATEGORY DETECTION ---------------- */
+
+
+function detectCategories(name){
+
+const normalizedName = getFirstLast(name);
+
+let messages = [];
+
+
+if(normalizedRoses.includes(normalizedName)){
+
+messages.push(
+`is chosen to stand as one of the <strong>18 Roses</strong>.<br><br>
+Dress code: Theme attire and must include a White Polo`
+);
+
+}
+
+
+if(normalizedCandles.includes(normalizedName)){
+
+messages.push(
+`is warmly chosen to be part of the <strong>18 Candles and Gifts</strong>.<br><br>
+Dress code: White Dress`
+);
+
+}
+
+
+if(normalizedBluebills.includes(normalizedName)){
+
+messages.push(
+`is graciously invited to be one of the <strong>18 Blue Bills</strong>.<br><br>
+Dress code: Must include a touch of Navy Blue`
+);
+
+}
+
+
+if(messages.length === 0){
+
+messages.push(
+`is warmly invited to witness and celebrate this unforgettable milestone.`
+);
+
+}
+
+return messages;
+
+}
+
+
+
+/* ---------------- MESSAGE FORMAT ---------------- */
+
+
+function formatMessages(name, messages){
+
+let output = `<strong>${name}</strong> `;
+
+messages.forEach((msg, index) => {
+
+if(index === 0){
+
+output += msg;
+
+}
+else{
+
+output += `<br><br>and<br><br>` + msg;
+
+}
+
+});
+
+return output;
+
+}
+
+
+
+/* ---------------- RSVP FUNCTION ---------------- */
+
+
+function checkGuest(){
+
+const nameInput =
+document.getElementById("guestName").value;
+
+const plusOnes =
+document.getElementById("plusOnes").value;
+
+const messageBox =
+document.getElementById("message");
+
+
+if(!nameInput){
+
+alert("Please enter your name.");
+return;
+
+}
+
+
+let output = [];
+
+
+/* MAIN GUEST */
+
+let mainMessages =
+detectCategories(nameInput);
+
+output.push(
+formatMessages(nameInput, mainMessages)
+);
+
+
+/* PLUS ONES */
+
+if(plusOnes){
+
+let plusList =
+plusOnes.split(",");
+
+plusList.forEach(p => {
+
+let name = p.trim();
+
+let detected =
+detectCategories(name);
+
+output.push(
+"<hr><br>" +
+formatMessages(name, detected)
+);
+
+});
+
+}
+
+
+/* DISPLAY */
+
+messageBox.innerHTML =
+output.join("<br><br>");
+
+}
+
+
+
+/* ---------------- GOLD PARTICLES ---------------- */
+
+
+const canvas =
+document.getElementById("particles");
+
+const ctx =
+canvas.getContext("2d");
+
+canvas.width =
+window.innerWidth;
+
+canvas.height =
+window.innerHeight;
+
+
+let particles = [];
+
+for(let i=0;i<100;i++){
+
+particles.push({
+
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:Math.random()*2,
+speedY:Math.random()*0.7+0.2
+
+});
+
+}
+
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="rgba(212,175,55,0.8)";
+
+particles.forEach(p=>{
+
+p.y -= p.speedY;
+
+if(p.y < 0) p.y = canvas.height;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+ctx.fill();
+
+});
+
+requestAnimationFrame(animate);
+
+}
+
+animate();
+
+</script>
+
+
+</body>
+</html>
+```
